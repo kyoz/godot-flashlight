@@ -19,6 +19,10 @@ config/icon="res://icon.png"
 
 Flashlight="*res://autoload/Flashlight.gd"
 
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/flashlight/plugin.cfg")
+
 [display]
 
 window/size/viewport_width=720

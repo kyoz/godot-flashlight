@@ -4,8 +4,9 @@
 
     <application>
         <meta-data
-            android:name="org.godotengine.plugin.v1.Flashlight"
+            android:name="org.godotengine.plugin.${godotPluginVersion}.Flashlight"
             android:value="vn.kyoz.godot.flashlight.Flashlight" />
     </application>
-    <uses-permission android:name="android.permission.FLASHLIGHT"/>
+    <!-- Android 6+ doesn't need any permission to use the flashlight -->
+    <uses-permission android:name="android.permission.FLASHLIGHT" android:maxSdkVersion="22" />
 </manifest>

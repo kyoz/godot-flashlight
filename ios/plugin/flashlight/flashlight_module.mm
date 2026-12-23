@@ -15,7 +15,7 @@
 
 #include "flashlight_module.h"
 
-Flashlight * flashlight;
+Flashlight * flashlight = nullptr;
 
 void register_flashlight_types() {
     flashlight = memnew(Flashlight);
@@ -25,5 +25,6 @@ void register_flashlight_types() {
 void unregister_flashlight_types() {
     if (flashlight) {
         memdelete(flashlight);
+        flashlight = nullptr;
     }
 }

@@ -23,7 +23,7 @@ class Flashlight : public Object {
     static Flashlight *instance;
 
 public:
-    void toggle(const Boolean &state);
+    void toggle(bool state);
 
     static Flashlight *get_singleton();
     

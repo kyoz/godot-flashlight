@@ -41,20 +41,31 @@ void Flashlight::_bind_methods() {
     ClassDB::bind_method("toggle", &Flashlight::toggle);
 }
 
-void Flashlight::toggle(const Boolean &state) {
-    if ([AVCaptureDevice class]) {
-        AVCaptureDevice *device = [AVCaptureDevice defaultDeviceWithMediaType:AVMediaTypeVideo];
-        if ([device hasTorch]){
-            [device lockForConfiguration:nil];
+void Flashlight::toggle(bool state) {
+    AVCaptureDevice *device = [AVCaptureDevice defaultDeviceWithMediaType:AVMediaTypeVideo];
+    AVCaptureTorchMode mode = state ? AVCaptureTorchModeOn : AVCaptureTorchModeOff;
 
-            if (state) {
-                [device setTorchMode:AVCaptureTorchModeOn];
-            } else {
-                [device setTorchMode:AVCaptureTorchModeOff];
-            }
-
-            [device unlockForConfiguration];
-        }
+    if (device == nil || !device.hasTorch || ![device isTorchModeSupported:mode]) {
+        emit_signal("flashlight_error", "This device doesn't have a flashlight");
+        return;
     }
-}
 
+    // Can be unavailable for a while, like when the device is too hot
+    if (state && !device.isTorchAvailable) {
+        emit_signal("flashlight_error", "The flashlight is not available now");
+        return;
+    }
+
+    // Must have the lock before changing the mode, or the app will crash.
+    // This fails when the camera is used by another app.
+    NSError *error = nil;
+    if (![device lockForConfiguration:&error]) {
+        NSString *message = error.localizedDescription != nil ? error.localizedDescription : @"Can't use the flashlight now";
+        NSLog(@"[GodotFlashlight] %@", message);
+        emit_signal("flashlight_error", String::utf8(message.UTF8String));
+        return;
+    }
+
+    device.torchMode = mode;
+    [device unlockForConfiguration];
+}

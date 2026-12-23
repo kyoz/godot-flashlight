@@ -45,21 +45,76 @@ Support Godot 3 & 4.
 
 # Installation
 
-## Android
+Download the plugin from [Releases](https://github.com/kyoz/godot-flashlight/releases). Choose the files that match your Godot version:
 
-Download the [android plugin](https://github.com/kyoz/godot-flashlight/releases) (match your Godot version), extract them to `your_project/android/plugins`
+- `android-template-<godot version>.zip` for Android
+- `ios-template-<godot version>.zip` for iOS
 
-Enable `Flashlight` plugin in your android export preset
+Then follow the guide for your version: [Godot 4.2+](#godot-42) or [Godot 3.x, 4.0, 4.1](#godot-3x-40-41).
 
-Enable `Flashlight` permission.
+## Godot 4.2+
 
-*Note*: You must [use custom build](https://docs.godotengine.org/en/stable/tutorials/export/android_custom_build.html) for Android to use plugins.
+### Android
 
-## iOS
+1. Extract the Android zip to the root folder of your project (where `project.godot` is).
+2. Open `Project > Project Settings > Plugins` and enable `Flashlight`.
+3. Open `Project > Install Android Build Template...` and install it, if you haven't yet.
+4. Open `Project > Export...`, select your Android preset and enable `Use Gradle Build`.
 
-Download the [ios plugin](https://github.com/kyoz/godot-flashlight/releases) (match your Godot version), extract them to `ios/plugins`
+You don't have to enable any permission.
 
-Enable `Flashlight` plugin in your ios export preset
+> **Upgrading from an old version?** Remove `Flashlight.gdap` and `flashlight-release.aar` from `android/plugins` first, or the build can fail because of duplicate classes. Your code stays the same.
+
+### iOS
+
+1. Extract the iOS zip to `ios/plugins` in your project.
+2. Open `Project > Export...`, select your iOS preset and enable `Flashlight` in the `Plugins` section.
+3. The plugin uses the camera API of Apple to control the flashlight, so you should fill `Privacy > Camera Usage Description` in the iOS export preset, for example `To turn on the flashlight`.
+
+### Autoload
+
+1. Download [Flashlight.gd](./autoload/godot_4/Flashlight.gd) and put it in your project, for example `autoload/Flashlight.gd`.
+2. Open `Project > Project Settings > Globals > Autoload` (or the `Autoload` tab on older versions) and add it with the name `Flashlight`.
+
+Your project should look like this:
+
+```
+your_project/
+├── addons/
+│   └── flashlight/
+│       ├── flashlight-release.aar
+│       ├── flashlight_export_plugin.gd
+│       └── plugin.cfg
+├── autoload/
+│   └── Flashlight.gd
+├── ios/
+│   └── plugins/
+│       └── flashlight/
+│           ├── flashlight.debug.a
+│           ├── flashlight.gdip
+│           └── flashlight.release.a
+└── project.godot
+```
+
+Now go to [Usage](#usage).
+
+## Godot 3.x, 4.0, 4.1
+
+### Android
+
+1. Install the Android build template, and enable the [custom/Gradle build](https://docs.godotengine.org/en/stable/tutorials/export/android_gradle_build.html) in your Android export preset.
+2. Extract the Android zip to `android/plugins` in your project.
+3. In your Android export preset, enable the `Flashlight` plugin. Android 5 and older also need the `Camera` permission.
+
+### iOS
+
+1. Extract the iOS zip to `ios/plugins` in your project.
+2. Enable the `Flashlight` plugin in your iOS export preset.
+3. The plugin uses the camera API of Apple to control the flashlight, so you should fill `Privacy > Camera Usage Description` in the iOS export preset, for example `To turn on the flashlight`.
+
+### Autoload
+
+Download the autoload file for [Godot 3](./autoload/godot_3/Flashlight.gd) or [Godot 4](./autoload/godot_4/Flashlight.gd), then add it to your project's Autoload list with the name `Flashlight`.
 
 # Usage
 
@@ -99,6 +154,8 @@ void off() # Turn flashlight off
 ```gdscript
 signal on_error(error_message) # fail on trying to use flashlight, return error_message
 ```
+
+You will get `on_error` when the device doesn't have a flashlight (many iPads), or the flashlight can't be used now (another app is using the camera, the device is too hot...).
 
 # Contribute
 
